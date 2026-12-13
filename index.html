@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="11">
+<meta name="app-version" content="12">
 <meta name="native-version" content="5">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
-<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
+<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.style')==='glass')document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
 --ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);
@@ -409,6 +409,41 @@ nav a{border-radius:6px;font-size:14px;padding:6px 12px}
 nav a[aria-current=page]{background:var(--soft);box-shadow:none}
 .panel.chat{padding:0}
 #custom-btn[hidden]{display:none!important}
+/* ---- v12 : thème verre, sobre ---- */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+td button.link{color:var(--mut);font-weight:400;font-size:13.5px;min-height:28px;padding:2px 6px}
+td button.link:hover{color:var(--ink)}
+tbody tr td:last-child{white-space:nowrap}
+#s-glass{display:flex;align-items:center;gap:8px;width:100%;background:none;font-size:14px;min-height:30px;padding:4px 8px;border-radius:6px;color:light-dark(#5f5e5b,rgba(255,255,255,.7))}
+#s-glass:hover{background:var(--soft);filter:none}
+#s-glass .lbl{flex:1;text-align:left}
+.sw-mini{width:26px;height:16px;border-radius:9px;background:light-dark(rgba(55,53,47,.16),rgba(255,255,255,.16));position:relative;transition:background .2s;flex:none}
+.sw-mini::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+#s-glass[aria-pressed=true] .sw-mini{background:var(--acc)}
+#s-glass[aria-pressed=true] .sw-mini::after{transform:translateX(10px)}
+html.side-mini #s-glass .sw-mini{display:none}
+html.glass{
+ --card:light-dark(rgba(255,255,255,.58),rgba(28,28,30,.5));
+ --glass2:light-dark(rgba(255,255,255,.8),rgba(60,60,64,.6));
+ --sidebg:light-dark(rgba(246,246,244,.55),rgba(24,24,26,.45));
+ --stroke:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.09));
+ --soft:light-dark(rgba(55,53,47,.06),rgba(255,255,255,.07));
+}
+html.glass body{background:
+  radial-gradient(1200px 700px at 85% -10%,light-dark(#dfe7f1,#1d2633),transparent 60%),
+  radial-gradient(900px 600px at -10% 110%,light-dark(#ece6dd,#2a2420),transparent 60%),
+  light-dark(#f2f2f0,#121213)!important;background-attachment:fixed!important}
+html.glass.native,html.glass.native body{background:transparent!important}
+html.glass.native body{background:light-dark(rgba(255,255,255,.28),rgba(18,18,20,.32))!important}
+html.glass .panel,html.glass .kpi,html.glass .figs,html.glass .callout,html.glass .custom{
+ background:var(--card)!important;-webkit-backdrop-filter:blur(28px) saturate(1.5)!important;backdrop-filter:blur(28px) saturate(1.5)!important;
+ border:1px solid var(--stroke);box-shadow:0 1px 0 light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04)) inset,0 8px 24px light-dark(rgba(30,30,40,.06),rgba(0,0,0,.25))!important}
+@media(min-width:1000px){html.glass .side{background:var(--sidebg)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important;border-right:1px solid var(--stroke)}}
+html.glass .cmdk-box,html.glass .custom{background:var(--glass2)!important;-webkit-backdrop-filter:blur(40px) saturate(1.6)!important;backdrop-filter:blur(40px) saturate(1.6)!important}
+html.glass form.add{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.04))}
+html.glass input,html.glass select,html.glass textarea{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.05))}
+html.glass tbody tr:hover td{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.04))}
+
 table td.n,table th.n{white-space:nowrap}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px 18px;margin-top:10px}
 .mcell{display:grid;gap:1px;padding:8px 0;border-top:1px solid var(--line,rgba(55,53,47,.09))}
@@ -441,6 +476,7 @@ table td.n,table th.n{white-space:nowrap}
   </nav>
   <div class="s-foot">
     <button id="s-pdf" data-i="pdf" title="Bilan PDF"><span class="lbl">Bilan PDF</span></button>
+    <button id="s-glass" data-i="glass" title="Effet verre" aria-pressed="false"><span class="lbl">Effet verre</span><span class="sw-mini" aria-hidden="true"></span></button>
     <div class="theme" role="group" aria-label="Apparence"><button data-theme-btn="auto" data-i="auto" title="Automatique" aria-label="Thème automatique"></button><button data-theme-btn="light" data-i="sun" title="Clair" aria-label="Thème clair"></button><button data-theme-btn="dark" data-i="moon" title="Sombre" aria-label="Thème sombre"></button></div>
   </div>
 </aside>
@@ -1530,6 +1566,7 @@ fire:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
 side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+glass:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 15l8-8M11 17l6-6"/>',
 moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 auto:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
 pdf:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
@@ -1547,6 +1584,9 @@ for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('aft
 
 /* thème clair / sombre / auto */
 const THK='patrimoine.theme';
+function setGlass(on){document.documentElement.classList.toggle('glass',on);try{localStorage.setItem('patrimoine.style',on?'glass':'sobre')}catch(e){}$('#s-glass').setAttribute('aria-pressed',String(on))}
+$('#s-glass').setAttribute('aria-pressed',String(document.documentElement.classList.contains('glass')));
+$('#s-glass').addEventListener('click',()=>setGlass(!document.documentElement.classList.contains('glass')));
 function setTheme(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem(THK,t||'auto')}catch(e){}for(const b of document.querySelectorAll('[data-theme-btn]'))b.setAttribute('aria-pressed',String(b.dataset.themeBtn===(t||'auto')));drawHist();const P=proj();drawProj(simulate(P),P)}
 for(const b of document.querySelectorAll('[data-theme-btn]'))b.addEventListener('click',()=>setTheme(b.dataset.themeBtn));
 setTheme((()=>{try{return localStorage.getItem(THK)||'auto'}catch(e){return'auto'}})());
