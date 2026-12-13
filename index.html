@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="12">
+<meta name="app-version" content="13">
 <meta name="native-version" content="5">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
 <script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.style')==='glass')document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
@@ -410,8 +410,15 @@ nav a[aria-current=page]{background:var(--soft);box-shadow:none}
 .panel.chat{padding:0}
 #custom-btn[hidden]{display:none!important}
 /* ---- v12 : thème verre, sobre ---- */
+.cols .c i.out{background:var(--c9);opacity:.55}
+.prog.done i{background:var(--ok)}
+form.add:not(.open){display:none!important}
+.addbtn{margin:0 0 12px;background:none;color:var(--mut);box-shadow:none!important;padding:4px 8px;min-height:30px;font-weight:500;font-size:14px}
+.addbtn:hover{background:var(--soft);color:var(--ink);filter:none}
+.addbtn[aria-expanded=true]{color:var(--ink)}
+#v-comptes .grid2{grid-template-columns:minmax(0,1fr)}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-td button.link{color:var(--mut);font-weight:400;font-size:13.5px;min-height:28px;padding:2px 6px}
+.goal button.link,.biz button.link,td button.link{color:var(--mut);font-weight:400;font-size:13.5px;min-height:28px;padding:2px 6px}
 td button.link:hover{color:var(--ink)}
 tbody tr td:last-child{white-space:nowrap}
 #s-glass{display:flex;align-items:center;gap:8px;width:100%;background:none;font-size:14px;min-height:30px;padding:4px 8px;border-radius:6px;color:light-dark(#5f5e5b,rgba(255,255,255,.7))}
@@ -504,7 +511,7 @@ table td.n,table th.n{white-space:nowrap}
   <div id="o-start" class="panel mt" hidden>
     <h2>Commence par tes soldes</h2>
     <p class="mut">Ajoute tes comptes, tes investissements et tes crédits : tout le reste se calcule seul.</p>
-    <div class="row" style="margin-top:16px"><a href="#comptes"><button>Ajouter un compte</button></a><button class="ghost" id="seed">Voir un exemple</button></div>
+    <div class="row" style="margin-top:16px"><a href="#comptes" onclick="document.getElementById('f-acc').classList.add('open')"><button>Ajouter un compte</button></a><button class="ghost" id="seed">Voir un exemple</button></div>
   </div>
   <div class="panel mt" data-w="alloc"><div class="row sp" style="margin-bottom:10px"><div><h3 style="margin:0">Répartition</h3><div style="font-size:20px;font-weight:600" id="o-alloc-t"></div></div><div class="seg" role="group" aria-label="Regrouper par"><button data-by="env" aria-pressed="true">Enveloppes</button><button data-by="cls" aria-pressed="false">Classes d'actifs</button></div></div><div class="alloc" id="o-alloc"></div><div id="o-leg"></div></div>
   <div class="wgrid mt">
@@ -610,7 +617,7 @@ table td.n,table th.n{white-space:nowrap}
     <div class="panel"><div class="row sp"><h3>Budgets par catégorie</h3><label style="grid-template-columns:auto 90px;align-items:center">Objectif d'épargne (%)<input class="bud" id="d-rate" type="number" min="0" max="100" step="1"></label></div>
       <div class="scroll"><table id="d-cats"></table></div>
       <p class="note">Saisis un plafond mensuel par catégorie : la barre passe au rouge si tu le dépasses, à l'orange à partir de 80 %. Le trait rouge indique où tu devrais en être à cette date du mois.</p></div>
-    <div class="panel"><h3>Entrées et sorties, 6 derniers mois</h3><div class="cols" id="d-cols"></div><div class="colx" id="d-colx"></div><div class="legend"><span><i style="background:var(--ink)"></i>Entrées</span><span><i style="background:var(--acc)"></i>Sorties hors investissement</span></div></div>
+    <div class="panel"><h3>Entrées et sorties, 6 derniers mois</h3><div class="cols" id="d-cols"></div><div class="colx" id="d-colx"></div><div class="legend"><span><i style="background:var(--acc)"></i>Entrées</span><span><i style="background:var(--c9)"></i>Sorties hors investissement</span></div></div>
   </div>
   <div class="panel mt">
     <form class="add" id="f-exp">
@@ -1076,7 +1083,7 @@ function goalHTML(g,T,ctl){
   let need='';
   if(g.deadline&&rest>0){const d=pd(g.deadline),n=todayD();const mo=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();need=mo>0?`Il faut mettre ${esc(eur(rest/mo))} par mois pendant ${mo} mois.`:'<span class="neg">Échéance dépassée.</span>'}
   const lk={net:'patrimoine net',inv:'investissements',cash:'liquidités',biz:'entreprises',manual:'montant manuel'}[g.link]||'';
-  return`<div class="goal"><div class="row sp"><h3 style="margin:0">${esc(g.name)}</h3><b>${esc(eur(cur))} / ${esc(eur(g.target))}</b></div><div class="prog hot"><i style="width:${p*100}%"></i></div><div class="row sp"><span class="mut">${Math.round(p*100)} % · suivi : ${esc(lk)}${g.deadline?' · échéance '+esc(pd(g.deadline).toLocaleDateString('fr-FR')):''}</span>${ctl?`<span><button class="link" data-edit="goal" data-id="${esc(g.id)}">Modifier</button><button class="link" data-del="${esc(g.id)}">Supprimer</button></span>`:''}</div>${need?`<p style="margin-top:4px">${need}</p>`:''}${rest<=0?'<p class="pos" style="margin-top:4px"><b>Objectif atteint. Fixe le suivant, plus haut.</b></p>':''}</div>`;
+  return`<div class="goal"><div class="row sp"><h3 style="margin:0">${esc(g.name)}</h3><b>${esc(eur(cur))} / ${esc(eur(g.target))}</b></div><div class="prog${rest<=0?' done':''}"><i style="width:${p*100}%"></i></div><div class="row sp"><span class="mut">${Math.round(p*100)} % · suivi : ${esc(lk)}${g.deadline?' · échéance '+esc(pd(g.deadline).toLocaleDateString('fr-FR')):''}</span>${ctl?`<span><button class="link" data-edit="goal" data-id="${esc(g.id)}">Modifier</button><button class="link" data-del="${esc(g.id)}">Supprimer</button></span>`:''}</div>${need?`<p style="margin-top:4px">${need}</p>`:''}${rest<=0?'<p class="pos" style="margin-top:4px"><b>Objectif atteint. Fixe le suivant, plus haut.</b></p>':''}</div>`;
 }
 function rGoals(T){
   const g=all('goal');
@@ -1176,9 +1183,9 @@ for(const f of document.querySelectorAll('form[data-k]')){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){del(b.dataset.del)}
-  else if(b.dataset.edit){const v=S.get(b.dataset.id),f=$('#f-'+b.dataset.edit);if(!v||!f)return;for(const el of f.elements)if(el.name&&v[el.name]!=null)el.value=v[el.name];f.dataset.edit=b.dataset.id;f.querySelector('button[type=submit]').textContent='Mettre à jour';f.scrollIntoView({block:'center'});f.elements[0].focus()}
+  else if(b.dataset.edit){const v=S.get(b.dataset.id),f=$('#f-'+b.dataset.edit);if(!v||!f)return;for(const el of f.elements)if(el.name&&v[el.name]!=null)el.value=v[el.name];f.classList.add('open');f.dataset.edit=b.dataset.id;f.querySelector('button[type=submit]').textContent='Mettre à jour';f.scrollIntoView({block:'center'});f.elements[0].focus()}
   else if(b.dataset.xdel){const m=b.dataset.m,d=monthDoc(m);put('m-'+m,{...d,rows:d.rows.filter(x=>x.id!==b.dataset.xdel)});lastDel={id:'m-'+m,data:d};toast('Opération supprimée.')}
-  else if(b.dataset.xedit){const r=monthRows(b.dataset.m).find(x=>x.id===b.dataset.xedit),f=$('#f-exp');if(!r)return;f.elements.date.value=r.date;f.elements.label.value=r.label;f.elements.cat.value=r.cat;f.elements.dir.value=r.amt<0?'-1':'1';f.elements.amt.value=Math.abs(r.amt);f.dataset.edit=r.id;f.dataset.m=b.dataset.m;f.querySelector('button[type=submit]').textContent='Mettre à jour';f.scrollIntoView({block:'center'})}
+  else if(b.dataset.xedit){const r=monthRows(b.dataset.m).find(x=>x.id===b.dataset.xedit),f=$('#f-exp');if(!r)return;f.elements.date.value=r.date;f.elements.label.value=r.label;f.elements.cat.value=r.cat;f.elements.dir.value=r.amt<0?'-1':'1';f.elements.amt.value=Math.abs(r.amt);f.classList.add('open');f.dataset.edit=r.id;f.dataset.m=b.dataset.m;f.querySelector('button[type=submit]').textContent='Mettre à jour';f.scrollIntoView({block:'center'})}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -1583,6 +1590,12 @@ const ico=(k,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true
 for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',ico(el.dataset.i));
 
 /* thème clair / sombre / auto */
+const ADDL={acc:'Nouveau compte',debt:'Nouveau crédit',inv:'Nouvelle ligne',biz:'Nouvelle entreprise',goal:'Nouvel objectif'};
+for(const f of document.querySelectorAll('form.add')){const k=f.dataset.k,lbl=ADDL[k]||(f.id==='f-exp'?'Nouvelle opération':f.id==='f-tax'?null:'Ajouter');if(!lbl){f.classList.add('open');continue}
+ const b=document.createElement('button');b.type='button';b.className='addbtn';b.textContent='+ '+lbl;b.setAttribute('aria-expanded','false');f.before(b);
+ b.addEventListener('click',()=>{const o=f.classList.toggle('open');b.setAttribute('aria-expanded',String(o));if(o)f.querySelector('input,select')?.focus()});
+ new MutationObserver(()=>b.setAttribute('aria-expanded',String(f.classList.contains('open')))).observe(f,{attributes:true,attributeFilter:['class']});
+ f.addEventListener('submit',()=>setTimeout(()=>{if(!f.dataset.edit&&f.id!=='f-exp'){f.classList.remove('open')}},0))}
 const THK='patrimoine.theme';
 function setGlass(on){document.documentElement.classList.toggle('glass',on);try{localStorage.setItem('patrimoine.style',on?'glass':'sobre')}catch(e){}$('#s-glass').setAttribute('aria-pressed',String(on))}
 $('#s-glass').setAttribute('aria-pressed',String(document.documentElement.classList.contains('glass')));
@@ -1693,7 +1706,7 @@ addEventListener('hashchange',route);route();
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;
   if(/^[1-9]$/.test(e.key)){location.hash=VIEWS[+e.key-1];e.preventDefault()}
-  else if(e.key==='n'||e.key==='N'){const f=$('#v-'+cur()+' form');if(f){e.preventDefault();f.scrollIntoView({block:'center'});f.querySelector('input,select')?.focus()}}
+  else if(e.key==='n'||e.key==='N'){const f=$('#v-'+cur()+' form');if(f){e.preventDefault();f.classList.add('open');f.scrollIntoView({block:'center'});f.querySelector('input,select')?.focus()}}
 });
 
 /* ---------- historique mensuel ---------- */
