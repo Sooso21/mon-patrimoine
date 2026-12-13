@@ -9,7 +9,7 @@ let dataDir = FileManager.default.homeDirectoryForCurrentUser
 let dataFile = dataDir.appendingPathComponent("donnees.json")
 let keyFile = dataDir.appendingPathComponent(".cle-api")
 let webDir = dataDir.appendingPathComponent("web", isDirectory: true)
-let NATIVE_VERSION = 5
+let NATIVE_VERSION = 6
 // Adresse GitHub des mises à jour (remplie dans Info.plist). Vide = pas de mise à jour en ligne.
 let UPDATE_BASE = (Bundle.main.object(forInfoDictionaryKey: "MPUpdateBase") as? String ?? "").trimmingCharacters(in: .whitespaces)
 
@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         // Fond en verre dépoli (le bureau transparaît derrière l'app)
         let glass = NSVisualEffectView(frame: frame)
-        glass.material = .underWindowBackground
+        glass.material = .sidebar
         glass.blendingMode = .behindWindow
         glass.state = .active
         glass.autoresizingMask = [.width, .height]
@@ -359,6 +359,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             a.informativeText = "Une clé est déjà enregistrée sur ce Mac. Ne confirme que si c'est toi qui viens de coller une nouvelle clé."
             a.addButton(withTitle: "Remplacer"); a.addButton(withTitle: "Annuler")
             a.beginSheetModal(for: window) { r in if r == .alertFirstButtonReturn { save() } else { replyHandler(nil, "Remplacement annulé") } }
+        case "theme":
+            // Le verre suit le thème choisi dans l'app, pas seulement celui du Mac
+            let t = m["t"] as? String ?? "auto"
+            NSApp.appearance = t == "light" ? NSAppearance(named: .aqua) : t == "dark" ? NSAppearance(named: .darkAqua) : nil
+            replyHandler(true, nil)
         case "deleteKey":
             try? FileManager.default.removeItem(at: keyFile)
             replyHandler(true, nil)

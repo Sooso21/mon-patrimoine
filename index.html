@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="15">
-<meta name="native-version" content="5">
+<meta name="app-version" content="16">
+<meta name="native-version" content="6">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
-<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.style')==='glass')document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
+<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
 --ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);
@@ -450,8 +450,9 @@ html.glass.native{background:transparent!important}
 @media(min-width:1000px){
  html.glass body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:240px;z-index:-1;background:var(--base);border-left:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));border-radius:14px 0 0 14px;box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.4)),-6px 0 24px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35))}
  html.glass.side-mini body::before{left:56px}
- html.glass .side{background:transparent!important;border-right:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.glass .side{background:light-dark(rgba(248,248,250,.42),rgba(24,24,26,.32))!important;border-right:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  html.glass .snav a[aria-current=page],html.glass .snav a:hover,html.glass .s-search:hover,html.glass .s-foot>button:hover,html.glass #s-glass:hover{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.09))}
+ html.glass .s-search,html.glass .theme button{color:light-dark(rgba(0,0,0,.6),rgba(255,255,255,.66))}
  html.glass .theme{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
  html.glass .snav a,html.glass .s-foot>button,html.glass #s-glass{color:light-dark(rgba(0,0,0,.72),rgba(255,255,255,.78))}
  html.glass .snav a .ico,html.glass .s-h{color:light-dark(rgba(0,0,0,.5),rgba(255,255,255,.5))}
@@ -491,7 +492,6 @@ table td.n,table th.n{white-space:nowrap}
   </nav>
   <div class="s-foot">
     <button id="s-pdf" data-i="pdf" title="Bilan PDF"><span class="lbl">Bilan PDF</span></button>
-    <button id="s-glass" data-i="glass" title="Effet verre" aria-pressed="false"><span class="lbl">Effet verre</span><span class="sw-mini" aria-hidden="true"></span></button>
     <div class="theme" role="group" aria-label="Apparence"><button data-theme-btn="auto" data-i="auto" title="Automatique" aria-label="Thème automatique"></button><button data-theme-btn="light" data-i="sun" title="Clair" aria-label="Thème clair"></button><button data-theme-btn="dark" data-i="moon" title="Sombre" aria-label="Thème sombre"></button></div>
   </div>
 </aside>
@@ -1610,10 +1610,9 @@ for(const f of document.querySelectorAll('form.add')){const k=f.dataset.k,lbl=AD
  new MutationObserver(()=>b.setAttribute('aria-expanded',String(f.classList.contains('open')))).observe(f,{attributes:true,attributeFilter:['class']});
  f.addEventListener('submit',()=>setTimeout(()=>{if(!f.dataset.edit&&f.id!=='f-exp'){f.classList.remove('open')}},0))}
 const THK='patrimoine.theme';
-function setGlass(on){document.documentElement.classList.toggle('glass',on);try{localStorage.setItem('patrimoine.style',on?'glass':'sobre')}catch(e){}$('#s-glass').setAttribute('aria-pressed',String(on))}
-$('#s-glass').setAttribute('aria-pressed',String(document.documentElement.classList.contains('glass')));
-$('#s-glass').addEventListener('click',()=>setGlass(!document.documentElement.classList.contains('glass')));
-function setTheme(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem(THK,t||'auto')}catch(e){}for(const b of document.querySelectorAll('[data-theme-btn]'))b.setAttribute('aria-pressed',String(b.dataset.themeBtn===(t||'auto')));drawHist();const P=proj();drawProj(simulate(P),P)}
+const natTheme=t=>{if(window.webkit?.messageHandlers?.native)nat('theme',{t:t||'auto'}).catch(()=>{})};
+try{natTheme(localStorage.getItem('patrimoine.theme'))}catch(e){}
+function setTheme(t){natTheme(t);if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem(THK,t||'auto')}catch(e){}for(const b of document.querySelectorAll('[data-theme-btn]'))b.setAttribute('aria-pressed',String(b.dataset.themeBtn===(t||'auto')));drawHist();const P=proj();drawProj(simulate(P),P)}
 for(const b of document.querySelectorAll('[data-theme-btn]'))b.addEventListener('click',()=>setTheme(b.dataset.themeBtn));
 setTheme((()=>{try{return localStorage.getItem(THK)||'auto'}catch(e){return'auto'}})());
 
