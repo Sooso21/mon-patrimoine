@@ -9,14 +9,16 @@ let dataDir = FileManager.default.homeDirectoryForCurrentUser
 let dataFile = dataDir.appendingPathComponent("donnees.json")
 let keyFile = dataDir.appendingPathComponent(".cle-api")
 let webDir = dataDir.appendingPathComponent("web", isDirectory: true)
-let NATIVE_VERSION = 4
+let NATIVE_VERSION = 5
 // Adresse GitHub des mises à jour (remplie dans Info.plist). Vide = pas de mise à jour en ligne.
 let UPDATE_BASE = (Bundle.main.object(forInfoDictionaryKey: "MPUpdateBase") as? String ?? "").trimmingCharacters(in: .whitespaces)
 
 // Sécurité : la page n'a AUCUN accès à internet. Toute requête http(s), websocket, etc. est bloquée
 // par WebKit lui-même : même une mise à jour piégée ne pourrait pas envoyer tes données ailleurs.
 let NETWORK_BLOCK_RULES = """
-[{"trigger":{"url-filter":"^(https?|wss?|ftp)://"},"action":{"type":"block"}}]
+[{"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},
+ {"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}},
+ {"trigger":{"url-filter":"^ftp://"},"action":{"type":"block"}}]
 """
 
 // Fichiers de données lisibles par toi seul
@@ -85,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                          WKUIDelegate, WKNavigationDelegate {
     var window: NSWindow!
     var web: WKWebView!
+    var shieldOn = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
@@ -139,14 +142,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         buildMenu()
         NSApp.activate(ignoringOtherApps: true)
-        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "mp-bloque-internet", encodedContentRuleList: NETWORK_BLOCK_RULES) { list, _ in
+        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "mp-bloque-internet-v2", encodedContentRuleList: NETWORK_BLOCK_RULES) { list, err in
             DispatchQueue.main.async {
-                if let list = list { uc.add(list) ; self.loadPage() }
+                if let list = list { uc.add(list); self.shieldOn = true; self.loadPage() }
                 else {
-                    // Par prudence, on n'affiche pas la page si le blocage réseau n'a pas pu être activé
+                    // Par prudence, la page (et donc tes données) ne s'affiche pas sans le blocage réseau,
+                    // mais l'app cherche quand même une version corrigée sur GitHub.
                     let a = NSAlert(); a.messageText = "Protection réseau indisponible"
-                    a.informativeText = "L'app refuse de s'ouvrir sans sa protection. Redémarre le Mac puis réessaie."
-                    a.runModal(); NSApp.terminate(nil)
+                    a.informativeText = "Tes données restent masquées tant que la protection n'est pas active. L'app va chercher une version corrigée.\n\nDétail : \(err?.localizedDescription ?? "inconnu")"
+                    a.beginSheetModal(for: self.window) { _ in self.checkOnline(manual: true) }
+                    return
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.checkOnline(manual: false) }
             }
@@ -221,6 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     var pendingNative: Candidate? = nil
 
     func loadPage() {
+        guard shieldOn else { return }   // jamais de page sans le blocage réseau
         let res = activeWebDir()
         web.loadFileURL(res.appendingPathComponent("index.html"), allowingReadAccessTo: res)
     }
