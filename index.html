@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="16">
+<meta name="app-version" content="17">
 <meta name="native-version" content="6">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
-<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
+<script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{document.documentElement.dataset.theme='dark';document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
 --ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);
@@ -492,7 +492,7 @@ table td.n,table th.n{white-space:nowrap}
   </nav>
   <div class="s-foot">
     <button id="s-pdf" data-i="pdf" title="Bilan PDF"><span class="lbl">Bilan PDF</span></button>
-    <div class="theme" role="group" aria-label="Apparence"><button data-theme-btn="auto" data-i="auto" title="Automatique" aria-label="Thème automatique"></button><button data-theme-btn="light" data-i="sun" title="Clair" aria-label="Thème clair"></button><button data-theme-btn="dark" data-i="moon" title="Sombre" aria-label="Thème sombre"></button></div>
+    
   </div>
 </aside>
 <div id="exbar" class="exbar" hidden><div class="wrap">Données d'exemple affichées. Remplace-les par les tiennes.<button id="clearEx" class="sm">Supprimer l'exemple</button></div></div>
@@ -1611,10 +1611,10 @@ for(const f of document.querySelectorAll('form.add')){const k=f.dataset.k,lbl=AD
  f.addEventListener('submit',()=>setTimeout(()=>{if(!f.dataset.edit&&f.id!=='f-exp'){f.classList.remove('open')}},0))}
 const THK='patrimoine.theme';
 const natTheme=t=>{if(window.webkit?.messageHandlers?.native)nat('theme',{t:t||'auto'}).catch(()=>{})};
-try{natTheme(localStorage.getItem('patrimoine.theme'))}catch(e){}
+natTheme('dark');
 function setTheme(t){natTheme(t);if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem(THK,t||'auto')}catch(e){}for(const b of document.querySelectorAll('[data-theme-btn]'))b.setAttribute('aria-pressed',String(b.dataset.themeBtn===(t||'auto')));drawHist();const P=proj();drawProj(simulate(P),P)}
 for(const b of document.querySelectorAll('[data-theme-btn]'))b.addEventListener('click',()=>setTheme(b.dataset.themeBtn));
-setTheme((()=>{try{return localStorage.getItem(THK)||'auto'}catch(e){return'auto'}})());
+setTheme('dark');
 
 /* barre latérale réduite */
 const SMK='patrimoine.sidemini';
@@ -1670,9 +1670,6 @@ function cmdBuild(q){
   P('Actions','plus','Nouvel objectif','',goForm('objectifs'),'');
   P('Actions','pdf','Télécharger le bilan PDF','',()=>$('#pdf-bilan').click(),'rapport export');
   P('Actions','chat','Nouvelle conversation avec l\'assistant','',()=>{location.hash='assistant';setTimeout(()=>$('#ai-new').click(),60)},'ia');
-  P('Actions','sun','Thème clair','',()=>setTheme('light'),'apparence mode jour');
-  P('Actions','moon','Thème sombre','',()=>setTheme('dark'),'apparence mode nuit dark');
-  P('Actions','auto','Thème automatique','',()=>setTheme('auto'),'apparence systeme');
   P('Actions','sliders','Personnaliser l\'aperçu','',()=>{location.hash='apercu';setTimeout(()=>$('#custom-btn').click(),60)},'widgets');
   for(const a of T.acc)P('Comptes','wallet',a.name,eur(a.bal),()=>{location.hash='comptes'},a.bank+' '+a.type);
   for(const d of T.debt)P('Comptes','comptes',d.name,'-'+eur(d.crd),()=>{location.hash='comptes'},'dette credit');
