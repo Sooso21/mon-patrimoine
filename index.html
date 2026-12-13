@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="13">
+<meta name="app-version" content="14">
 <meta name="native-version" content="5">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
 <script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.style')==='glass')document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
@@ -410,6 +410,15 @@ nav a[aria-current=page]{background:var(--soft);box-shadow:none}
 .panel.chat{padding:0}
 #custom-btn[hidden]{display:none!important}
 /* ---- v12 : thème verre, sobre ---- */
+.brand i{background:var(--ink)!important;box-shadow:none!important;border-radius:6px}
+#v-apercu.isempty #h-card,#v-apercu.isempty #o-figs,#v-apercu.isempty [data-w=month],#v-apercu.isempty [data-w=alloc],#v-apercu.isempty .wgrid{display:none!important}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:2px;counter-reset:st}
+.steps li{counter-increment:st}
+.steps a{display:grid;grid-template-columns:28px 1fr;column-gap:10px;padding:10px 8px;border-radius:8px;color:inherit;text-decoration:none}
+.steps a::before{content:counter(st);grid-row:span 2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--soft);color:var(--mut)}
+.steps a:hover{background:var(--soft)}
+.steps b{font-weight:600}.steps span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.mgrid{grid-template-columns:1fr 1fr}.mcell b{font-size:16px}}
 .cols .c i.out{background:var(--c9);opacity:.55}
 .prog.done i{background:var(--ok)}
 form.add:not(.open){display:none!important}
@@ -509,8 +518,13 @@ table td.n,table th.n{white-space:nowrap}
   <div class="kpis" id="o-figs" data-w="figs"></div>
   <div class="panel mt" data-w="month"><div class="row sp"><h3 style="margin:0">Ce mois-ci</h3><span class="mut" id="o-mlabel"></span></div><div class="mgrid" id="o-mrep"></div></div>
   <div id="o-start" class="panel mt" hidden>
-    <h2>Commence par tes soldes</h2>
-    <p class="mut">Ajoute tes comptes, tes investissements et tes crédits : tout le reste se calcule seul.</p>
+    <h2>Bienvenue dans ton patrimoine</h2>
+    <p class="mut">Trois minutes pour tout poser. Le reste se calcule seul.</p>
+    <ol class="steps">
+      <li><a href="#comptes" onclick="document.getElementById('f-acc').classList.add('open')"><b>Tes comptes</b><span>Courant, livrets : le solde suffit.</span></a></li>
+      <li><a href="#investissements" onclick="document.getElementById('f-inv').classList.add('open')"><b>Tes investissements</b><span>PEA, assurance-vie, crypto : montant investi et valeur actuelle.</span></a></li>
+      <li><a href="#comptes" onclick="document.getElementById('f-debt').classList.add('open')"><b>Tes crédits</b><span>S'il y en a. Sinon, passe.</span></a></li>
+    </ol>
     <div class="row" style="margin-top:16px"><a href="#comptes" onclick="document.getElementById('f-acc').classList.add('open')"><button>Ajouter un compte</button></a><button class="ghost" id="seed">Voir un exemple</button></div>
   </div>
   <div class="panel mt" data-w="alloc"><div class="row sp" style="margin-bottom:10px"><div><h3 style="margin:0">Répartition</h3><div style="font-size:20px;font-weight:600" id="o-alloc-t"></div></div><div class="seg" role="group" aria-label="Regrouper par"><button data-by="env" aria-pressed="true">Enveloppes</button><button data-by="cls" aria-pressed="false">Classes d'actifs</button></div></div><div class="alloc" id="o-alloc"></div><div id="o-leg"></div></div>
@@ -957,7 +971,7 @@ function rOverview(T){
   const kp=[['Patrimoine brut',eur(T.brut),'avant dettes'],['Liquidités',eur(T.cash),a3.o?(T.cash/a3.o).toFixed(1).replace('.',',')+' mois de dépenses':''],['Investissements',eur(T.invV),T.invI?sg(T.pv)+' de plus-value':''],['Dettes',eur(T.dette),T.debt.length?T.debt.length+' crédit'+(T.debt.length>1?'s':''):'Aucune'],['Revenus passifs',eur(passive(T).net/12)+' /mois','intérêts et dividendes']];
   $('#o-figs').innerHTML=kp.map(([l,v,sub])=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('');
   $('#o-alloc-t').textContent=eur(T.brut);
-  $('#o-start').hidden=(T.acc.length+T.inv.length+T.biz.length)>0;
+  {const em=(T.acc.length+T.inv.length+T.biz.length)===0;$('#o-start').hidden=!em;$('#v-apercu').classList.toggle('isempty',em)}
   const al=alerts(T);
   $('#o-alerts').innerHTML=al.length?al.slice(0,4).map(([l,t,h])=>`<div class="al ${l}"><i></i><span>${esc(t)} <a href="${h}">Voir</a></span></div>`).join(''):'<div class="al"><i></i><span>Rien à signaler. Tout est dans les clous.</span></div>';
   const m=thisMonth(),B=budgets(),sp={};
