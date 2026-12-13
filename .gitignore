@@ -1,0 +1,9 @@
+# Aucune donnée personnelle ne doit jamais être publiée ici
+*.json
+!package.json
+donnees*
+sauvegarde*
+.cle-api
+*.csv
+*.pdf
+.DS_Store
