@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon patrimoine</title>
-<meta name="app-version" content="14">
+<meta name="app-version" content="15">
 <meta name="native-version" content="5">
 <meta name="claude:search" content="Tableau de bord de finances personnelles en euros, installable comme application de bureau : comptes, investissements par enveloppe, entreprises et micro-entreprise, crédits, patrimoine brut et net, dépenses avec budgets et import CSV, objectifs, projection d'intérêts composés et estimation fiscale française. On y saisit ses soldes et opérations ; la page calcule l'allocation, les alertes, l'âge du premier million et l'impôt. Style tableau ruled sur fond pierre, accents brique.">
 <script>if(window.__NATIVE__)document.documentElement.classList.add('native');try{const t=localStorage.getItem('patrimoine.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('patrimoine.style')==='glass')document.documentElement.classList.add('glass');if(localStorage.getItem('patrimoine.sidemini')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
@@ -438,27 +438,26 @@ tbody tr td:last-child{white-space:nowrap}
 #s-glass[aria-pressed=true] .sw-mini{background:var(--acc)}
 #s-glass[aria-pressed=true] .sw-mini::after{transform:translateX(10px)}
 html.side-mini #s-glass .sw-mini{display:none}
-html.glass{
- --card:light-dark(rgba(255,255,255,.58),rgba(28,28,30,.5));
- --glass2:light-dark(rgba(255,255,255,.8),rgba(60,60,64,.6));
- --sidebg:light-dark(rgba(246,246,244,.55),rgba(24,24,26,.45));
- --stroke:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.09));
- --soft:light-dark(rgba(55,53,47,.06),rgba(255,255,255,.07));
+.side{display:flex;flex-direction:column}.snav{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:none}.snav::-webkit-scrollbar{display:none}.s-foot{flex:none}
+/* Verre façon macOS : la barre latérale laisse voir le bureau, le contenu reste net */
+html.glass{--sidebg:transparent}
+html.glass body{background:transparent!important}
+html.glass{background:
+  radial-gradient(900px 600px at 0% 0%,light-dark(#dfe6ef,#26303d),transparent 70%),
+  radial-gradient(700px 500px at 10% 100%,light-dark(#ebe4da,#2d2621),transparent 70%),
+  light-dark(#e9e9eb,#161618)!important;background-attachment:fixed!important}
+html.glass.native{background:transparent!important}
+@media(min-width:1000px){
+ html.glass body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:240px;z-index:-1;background:var(--base);border-left:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));border-radius:14px 0 0 14px;box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.4)),-6px 0 24px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35))}
+ html.glass.side-mini body::before{left:56px}
+ html.glass .side{background:transparent!important;border-right:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.glass .snav a[aria-current=page],html.glass .snav a:hover,html.glass .s-search:hover,html.glass .s-foot>button:hover,html.glass #s-glass:hover{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.09))}
+ html.glass .theme{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
+ html.glass .snav a,html.glass .s-foot>button,html.glass #s-glass{color:light-dark(rgba(0,0,0,.72),rgba(255,255,255,.78))}
+ html.glass .snav a .ico,html.glass .s-h{color:light-dark(rgba(0,0,0,.5),rgba(255,255,255,.5))}
 }
-html.glass body{background:
-  radial-gradient(1200px 700px at 85% -10%,light-dark(#dfe7f1,#1d2633),transparent 60%),
-  radial-gradient(900px 600px at -10% 110%,light-dark(#ece6dd,#2a2420),transparent 60%),
-  light-dark(#f2f2f0,#121213)!important;background-attachment:fixed!important}
-html.glass.native,html.glass.native body{background:transparent!important}
-html.glass.native body{background:light-dark(rgba(255,255,255,.28),rgba(18,18,20,.32))!important}
-html.glass .panel,html.glass .kpi,html.glass .figs,html.glass .callout,html.glass .custom{
- background:var(--card)!important;-webkit-backdrop-filter:blur(28px) saturate(1.5)!important;backdrop-filter:blur(28px) saturate(1.5)!important;
- border:1px solid var(--stroke);box-shadow:0 1px 0 light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04)) inset,0 8px 24px light-dark(rgba(30,30,40,.06),rgba(0,0,0,.25))!important}
-@media(min-width:1000px){html.glass .side{background:var(--sidebg)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important;border-right:1px solid var(--stroke)}}
-html.glass .cmdk-box,html.glass .custom{background:var(--glass2)!important;-webkit-backdrop-filter:blur(40px) saturate(1.6)!important;backdrop-filter:blur(40px) saturate(1.6)!important}
-html.glass form.add{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.04))}
-html.glass input,html.glass select,html.glass textarea{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.05))}
-html.glass tbody tr:hover td{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.04))}
+@media(max-width:999px){html.glass,html.glass.native{background:var(--base)!important}}
+html.glass .cmdk-box,html.glass .custom{background:light-dark(rgba(255,255,255,.82),rgba(40,40,42,.78))!important;-webkit-backdrop-filter:blur(40px) saturate(1.6)!important;backdrop-filter:blur(40px) saturate(1.6)!important}
 
 table td.n,table th.n{white-space:nowrap}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px 18px;margin-top:10px}
